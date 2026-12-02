@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: luna-erp
+  profiles:
+    default: local
+
+server:
+  shutdown: graceful
+
+logging:
+  pattern:
+    console: '%d{yyyy-MM-dd''T''HH:mm:ss.SSSXXX} %-5level [%X{correlationId:-}] [%thread] %logger{36} - %msg%n'
+  level:
+    root: INFO
+    com.luna_erp: INFO
+
+luna:
+  security:
+    allowed-correlation-id-pattern: '^[A-Za-z0-9._:-]{1,128}$'
+  observability:
+    correlation-id-header: X-Correlation-ID
