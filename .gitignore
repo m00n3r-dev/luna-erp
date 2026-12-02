@@ -1,4 +1,65 @@
-.xkcode
-# Generated and local development files
-api/.gradle/
-api/build/
+# xKCode workspace metadata
+.xkcode/
+
+# Gradle
+.gradle/
+**/.gradle/
+build/
+**/build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Gradle generated files
+.gradle-cache/
+
+# Java / JVM
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# Test and coverage output
+out/
+reports/
+*.exec
+*.hprof
+
+# IDEs and editors
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.project
+.classpath
+.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+*.secret
+*.secrets
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.swp
+*.swo
+*~
+
+# Local databases and generated data
+*.db
+*.sqlite
+*.sqlite3
+api/data/
