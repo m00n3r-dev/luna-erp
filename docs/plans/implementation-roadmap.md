@@ -1,7 +1,7 @@
 # Luna ERP Implementation Roadmap
 
 **Status:** Approved implementation tracker  
-**Source of truth:** [`architecture-decisions.md`](architecture-decisions.md)  
+**Source of truth:** [`../architecture/architecture-decisions.md`](../architecture/architecture-decisions.md)  
 **Last updated:** 2026-12-02
 
 This roadmap converts the approved Luna ERP architecture into executable steps. Agents must work in dependency order, update task status, and satisfy acceptance criteria before marking work complete.
@@ -12,7 +12,7 @@ This roadmap converts the approved Luna ERP architecture into executable steps. 
 - A task is complete only when its acceptance criteria and verification checks pass.
 - Every schema change requires a Flyway migration.
 - Every behavior change requires tests.
-- Every agent must read `docs/architecture-decisions.md` before starting.
+- Every agent must read `docs/architecture/architecture-decisions.md` before starting.
 - Status values: `Not started`, `In progress`, `Blocked`, `Done`.
 - Priority values: `Critical`, `High`, `Medium`, `Low`.
 - Do not silently change an architecture decision. Document the proposed deviation first.
@@ -468,7 +468,7 @@ P0 Foundation
 
 A task may be marked **Done** only when all applicable conditions are true:
 
-- [ ] Implementation follows `docs/architecture-decisions.md`.
+- [ ] Implementation follows `docs/architecture/architecture-decisions.md`.
 - [ ] Acceptance criteria are satisfied.
 - [ ] Automated tests are present and passing.
 - [ ] PostgreSQL/Testcontainers coverage exists for persistence-critical behavior.

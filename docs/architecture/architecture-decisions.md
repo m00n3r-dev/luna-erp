@@ -262,7 +262,7 @@ Within each feature, separate API/controller, application service, domain rules,
 
 Every agent must:
 
-1. Read this document and `docs/implementation-roadmap.md` before working.
+1. Read this document and `../plans/implementation-roadmap.md` before working.
 2. Preserve all invariants in this document.
 3. Reuse existing project conventions and shared utilities.
 4. Add or update tests with behavior changes.
