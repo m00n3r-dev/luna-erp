@@ -1,0 +1,4 @@
+.xkcode
+# Generated and local development files
+api/.gradle/
+api/build/
