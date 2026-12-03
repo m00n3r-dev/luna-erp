@@ -1,5 +1,8 @@
 # P1 Environment Variables
 
+**Purpose:** Document configuration names without storing credentials.
+**Last updated:** 2026-12-03
+
 This file documents configuration names only. It contains no real credentials.
 
 ## Local and test

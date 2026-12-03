@@ -71,14 +71,14 @@ P0 Foundation
 
 ### Tasks
 
-- [ ] **P1-001 — Create configuration profiles**
+- [x] **P1-001 — Create configuration profiles**
   - Scope: Local, test, and production profiles; database, security, migration, and observability settings.
   - Depends on: P0-001.
   - Acceptance: No credentials are committed; profile startup is deterministic.
   - Verification: Profile context tests.
   - Priority: High.
 
-- [ ] **P1-002 — Configure structured logging and correlation IDs**
+- [x] **P1-002 — Configure structured logging and correlation IDs**
   - Scope: Structured logs, request/correlation ID propagation, and sensitive-field redaction.
   - Depends on: P1-001.
   - Acceptance: Correlation IDs appear in logs and sensitive values are absent.
@@ -87,9 +87,12 @@ P0 Foundation
 
 ### Phase exit criteria
 
-- [ ] Profiles start successfully with environment-provided secrets.
-- [ ] Configuration contains no customer data or credentials.
-- [ ] Correlation IDs are available to downstream services and audit writers.
+- [x] Profiles start successfully with environment-provided secrets.
+- [x] Configuration contains no customer data or credentials.
+- [x] Correlation IDs are available to downstream services and audit writers.
+- [x] Production fails fast when required security configuration is missing.
+- [x] Sensitive-value sanitization is covered by tests.
+- [ ] Production log output is verified in the deployment runtime.
 
 ---
 

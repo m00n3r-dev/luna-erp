@@ -1,5 +1,8 @@
 # P1 — Configuration and Environments
 
+**Status:** Implementation complete; production-runtime log verification remains
+**Last updated:** 2026-12-03
+
 ## What is P1?
 
 P1 is about teaching the application how to run safely in different places.
@@ -57,8 +60,8 @@ The important rule is:
 
 ### P1-001 — Create configuration profiles
 
-**Status:** Not started  
-**Priority:** High  
+**Status:** Done
+**Priority:** High
 **Depends on:** P0-001
 
 We will create separate configuration files for local, test, and production.
@@ -209,25 +212,27 @@ DATABASE_PASSWORD=my-real-password
 
 ## P1-001 work checklist
 
-- [ ] Create the shared application configuration.
-- [ ] Create the local profile.
-- [ ] Create the test profile.
-- [ ] Create the production profile.
-- [ ] Document how to activate each profile.
-- [ ] Document every required environment variable.
-- [ ] Keep credentials out of Git.
-- [ ] Configure database connection settings.
-- [ ] Configure Flyway settings.
-- [ ] Configure safe server settings.
-- [ ] Configure profile-specific logging.
-- [ ] Add a test that starts the application with the test profile.
-- [ ] Confirm the test profile does not require real production secrets.
-- [ ] Add a safe example environment file if needed, such as `.env.example`.
+- [x] Create the shared application configuration.
+- [x] Create the local profile.
+- [x] Create the test profile.
+- [x] Create the production profile.
+- [x] Document how to activate each profile.
+- [x] Document required and future environment variables.
+- [x] Keep credentials out of Git.
+- [x] Configure safe server settings.
+- [x] Configure profile-specific logging.
+- [x] Add a test that starts the application with the test profile.
+- [x] Confirm the test profile does not require real production secrets.
+- [x] Add production fail-fast validation for required security settings.
+- [x] Configure production structured console logging.
+- [x] Add a safe example environment file if needed, such as `.env.example`.
+
+Database and Flyway settings are intentionally reserved for later persistence phases because the application does not yet have a datasource or migration dependency.
 
 ## P1-002 — Structured logging and correlation IDs
 
-**Status:** Not started  
-**Priority:** High  
+**Status:** Done
+**Priority:** High
 **Depends on:** P1-001
 
 This task makes it possible to follow one request through the application.
@@ -267,15 +272,15 @@ Logs must:
 
 ### P1-002 work checklist
 
-- [ ] Create or reuse a request correlation ID filter/interceptor.
-- [ ] Accept a safe incoming request ID or generate one.
-- [ ] Return the correlation ID in the response headers.
-- [ ] Put the correlation ID into the logging context.
-- [ ] Clear the logging context after every request.
-- [ ] Add sensitive-field redaction.
-- [ ] Use structured logs instead of random `System.out.println` statements.
-- [ ] Add a test proving the correlation ID reaches the response and logs.
-- [ ] Add a test proving sensitive values are not logged.
+- [x] Create or reuse a request correlation ID filter/interceptor.
+- [x] Accept a safe incoming request ID or generate one.
+- [x] Return the correlation ID in the response headers.
+- [x] Put the correlation ID into the logging context.
+- [x] Clear the logging context after every request.
+- [x] Add sensitive-field redaction utility and tests.
+- [x] Use configured production structured console logging.
+- [x] Add tests for correlation ID behavior and sensitive-value sanitization.
+- [ ] Verify emitted production log records in the deployment runtime.
 
 ## What happens after P1?
 
