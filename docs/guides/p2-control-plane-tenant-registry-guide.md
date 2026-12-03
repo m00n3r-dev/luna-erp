@@ -91,6 +91,44 @@ Tenant database
     = That customer's ERP business data
 ```
 
+## Implementation status
+
+**Current status:** In progress  
+**Last reviewed:** 2026-12-03
+
+Completed so far:
+
+- [x] Created a project-managed PostgreSQL Compose definition.
+- [x] Added a local `.env.example` without real credentials.
+- [x] Added a PostgreSQL health check and named local volume.
+- [x] Added PostgreSQL, Flyway, jOOQ runtime, and Testcontainers dependencies.
+- [x] Added control-plane Flyway migration `V1__create_tenant_registry.sql`.
+- [x] Added migration shape verification test.
+- [x] Added local/test/production control-plane datasource settings.
+- [x] Full current Gradle test suite passes.
+
+Still in progress:
+
+- [ ] Install/configure a Compose provider for the local Podman runtime.
+- [ ] Verify the Compose service starts and becomes healthy.
+- [ ] Configure jOOQ code generation.
+- [ ] Implement the tenant registry repository and application service.
+- [ ] Add real PostgreSQL/Testcontainers migration and repository integration tests.
+- [ ] Update P2 acceptance criteria after those tests pass.
+
+### Implementation log
+
+- **2026-12-03 — `47b1d41`**: Added `infra/postgres/compose.yaml`, `infra/postgres/.env.example`, the local PostgreSQL operations guide, and the documentation index entry. Compose validation was attempted but the machine has no Docker/Podman Compose provider.
+- **2026-12-03 — `1eb5c80`**: Added PostgreSQL, Flyway, jOOQ, and Testcontainers dependencies plus control-plane datasource/profile settings. Dependency resolution succeeded after using Testcontainers 2.x artifact names.
+- **2026-12-03 — `83c623c`**: Added the control-plane tenant registry migration and a migration-definition test.
+- **2026-12-03 — `7bddb3a`**: Fixed duplicate profile YAML keys and made the test profile self-contained. The Gradle test suite passed.
+
+### Known limitations
+
+- The local PostgreSQL service cannot currently be started through `podman compose` because no Compose provider is installed.
+- The database migration has not yet been executed against a live PostgreSQL/Testcontainers instance.
+- P2 does not yet implement tenant database provisioning, tenant request routing, authentication, or business modules. Those remain P3, P5, P6, and later work.
+
 ## P2 tasks
 
 ### P2-001 — Create the tenant registry migration

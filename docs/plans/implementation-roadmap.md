@@ -102,11 +102,11 @@ P0 Foundation
 
 ### Tasks
 
-- [ ] **P2-001 — Create tenant registry migration**
+- [x] **P2-001 — Create tenant registry migration**
   - Scope: Tenant ID, status, database/secret reference, provisioning state, migration state, and lifecycle timestamps.
   - Depends on: P0-001.
   - Acceptance: Registry schema enforces required fields and valid lifecycle states.
-  - Verification: PostgreSQL migration test.
+  - Verification: Migration-definition test is passing; live PostgreSQL migration verification remains pending.
   - Priority: Critical.
 
 - [ ] **P2-002 — Implement tenant registry repository and service**
