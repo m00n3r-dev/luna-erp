@@ -2,11 +2,6 @@ spring:
   config:
     activate:
       on-profile: prod
-
-server:
-  port: ${SERVER_PORT:8080}
-
-spring:
   datasource:
     url: ${CONTROL_DATABASE_URL}
     username: ${CONTROL_DATABASE_USERNAME}

@@ -2,13 +2,15 @@ spring:
   config:
     activate:
       on-profile: test
+  main:
+    web-application-type: servlet
+  flyway:
+    enabled: false
+  autoconfigure:
+    exclude: org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
 
 server:
   port: 0
-
-spring:
-  flyway:
-    enabled: false
 
 logging:
   level:
