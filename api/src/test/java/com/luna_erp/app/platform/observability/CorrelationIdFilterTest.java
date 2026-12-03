@@ -15,7 +15,9 @@ import static org.mockito.Mockito.verify;
 
 class CorrelationIdFilterTest {
 
-    private final CorrelationIdFilter filter = new CorrelationIdFilter("^[A-Za-z0-9._:-]{1,128}$");
+    private final CorrelationIdFilter filter = new CorrelationIdFilter(
+            CorrelationIdFilter.DEFAULT_CORRELATION_ID_HEADER,
+            "^[A-Za-z0-9._:-]{1,128}$");
 
     @AfterEach
     void clearMdc() {

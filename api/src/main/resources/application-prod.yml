@@ -7,9 +7,14 @@ server:
   port: ${SERVER_PORT:8080}
 
 logging:
+  structured:
+    format:
+      console: ecs
   level:
     root: INFO
     com.luna_erp: INFO
 
 luna:
   environment: production
+  production:
+    required-environment-variables: OAUTH2_ISSUER_URI,OAUTH2_AUDIENCE
