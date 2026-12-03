@@ -6,6 +6,10 @@ spring:
 server:
   port: 0
 
+spring:
+  flyway:
+    enabled: false
+
 logging:
   level:
     root: WARN

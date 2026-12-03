@@ -3,6 +3,12 @@ spring:
     name: luna-erp
   profiles:
     default: local
+  datasource:
+    hikari:
+      maximum-pool-size: ${CONTROL_DATABASE_POOL_MAX_SIZE:10}
+      connection-timeout: ${CONTROL_DATABASE_CONNECTION_TIMEOUT_MS:30000}
+  flyway:
+    locations: classpath:db/migration/control
 
 server:
   shutdown: graceful
