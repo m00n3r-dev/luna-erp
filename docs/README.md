@@ -34,7 +34,9 @@ Plain-language explanations and phase-specific instructions.
 
 ### Operations
 
-Deployment, backup, recovery, incident response, monitoring, and support procedures belong here. This directory is currently reserved for future operational runbooks.
+Deployment, backup, recovery, incident response, monitoring, and support procedures belong here.
+
+- [`operations/local-postgres-guide.md`](operations/local-postgres-guide.md)
 
 ### Reference
 
