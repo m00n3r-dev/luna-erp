@@ -109,11 +109,11 @@ P0 Foundation
   - Verification: Migration-definition test is passing; live PostgreSQL migration verification remains pending.
   - Priority: Critical.
 
-- [ ] **P2-002 — Implement tenant registry repository and service**
+- [x] **P2-002 — Implement tenant registry repository and service**
   - Scope: Create, find, disable, and validate tenant records.
   - Depends on: P2-001 and P4-001.
   - Acceptance: Unknown, disabled, and incomplete tenants are rejected.
-  - Verification: Repository and service tests.
+  - Verification: Repository/service unit tests pass; live PostgreSQL repository verification remains pending.
   - Priority: Critical.
 
 ### Phase exit criteria

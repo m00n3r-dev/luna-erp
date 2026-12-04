@@ -111,8 +111,8 @@ Still in progress:
 
 - [ ] Install/configure a Compose provider for the local Podman runtime.
 - [ ] Verify the Compose service starts and becomes healthy.
-- [ ] Configure jOOQ code generation.
-- [ ] Implement the tenant registry repository and application service.
+- [x] Configure jOOQ code generation.
+- [x] Implement the tenant registry repository and application service boundary.
 - [ ] Add real PostgreSQL/Testcontainers migration and repository integration tests.
 - [ ] Update P2 acceptance criteria after those tests pass.
 
@@ -122,6 +122,8 @@ Still in progress:
 - **2026-12-03 — `1eb5c80`**: Added PostgreSQL, Flyway, jOOQ, and Testcontainers dependencies plus control-plane datasource/profile settings. Dependency resolution succeeded after using Testcontainers 2.x artifact names.
 - **2026-12-03 — `83c623c`**: Added the control-plane tenant registry migration and a migration-definition test.
 - **2026-12-03 — `7bddb3a`**: Fixed duplicate profile YAML keys and made the test profile self-contained. The Gradle test suite passed.
+- **2026-12-04 — `259fc33`**: Added the official jOOQ Gradle code-generation task, generated sources from the migration DDL, added the jOOQ repository adapter, and wired the DSL context. The full Gradle test suite passed.
+- **2026-12-04 — working tree**: Added a Testcontainers PostgreSQL migration integration test. It compiles but is skipped because no Docker-compatible Testcontainers endpoint is configured on this machine.
 
 ### Known limitations
 
