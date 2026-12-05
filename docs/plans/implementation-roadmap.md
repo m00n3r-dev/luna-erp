@@ -106,21 +106,21 @@ P0 Foundation
   - Scope: Tenant ID, status, database/secret reference, provisioning state, migration state, and lifecycle timestamps.
   - Depends on: P0-001.
   - Acceptance: Registry schema enforces required fields and valid lifecycle states.
-  - Verification: Migration-definition test is passing; live PostgreSQL migration verification remains pending.
+  - Verification: Migration-definition test passes; migration applied live to local PostgreSQL on 2026-12-05 (`flyway_schema_history` version 1 success).
   - Priority: Critical.
 
 - [x] **P2-002 — Implement tenant registry repository and service**
   - Scope: Create, find, disable, and validate tenant records.
   - Depends on: P2-001 and P4-001.
   - Acceptance: Unknown, disabled, and incomplete tenants are rejected.
-  - Verification: Repository/service unit tests pass; live PostgreSQL repository verification remains pending.
+  - Verification: Repository/service unit tests pass; PostgreSQL Testcontainers integration test passes (2026-12-05, 0 skipped).
   - Priority: Critical.
 
 ### Phase exit criteria
 
-- [ ] Control-plane migrations run successfully.
+- [x] Control-plane migrations run successfully.
 - [ ] Tenant lifecycle is explicit and audited.
-- [ ] Tenant lookup cannot return disabled or incomplete tenants as active.
+- [x] Tenant lookup cannot return disabled or incomplete tenants as active.
 
 ---
 

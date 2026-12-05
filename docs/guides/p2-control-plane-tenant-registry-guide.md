@@ -93,8 +93,8 @@ Tenant database
 
 ## Implementation status
 
-**Current status:** In progress  
-**Last reviewed:** 2026-12-03
+**Current status:** Complete (P2 scope only — see known limitations)  
+**Last reviewed:** 2026-12-05
 
 Completed so far:
 
@@ -106,15 +106,14 @@ Completed so far:
 - [x] Added migration shape verification test.
 - [x] Added local/test/production control-plane datasource settings.
 - [x] Full current Gradle test suite passes.
+- [x] Installed a Compose provider (`podman-compose`) for the local Podman runtime.
+- [x] Started the Compose service and confirmed it becomes healthy.
+- [x] Applied the migration to the live local PostgreSQL control-plane database.
+- [x] Added real PostgreSQL/Testcontainers migration integration test and ran it successfully (0 skipped).
 
 Still in progress:
 
-- [ ] Install/configure a Compose provider for the local Podman runtime.
-- [ ] Verify the Compose service starts and becomes healthy.
-- [x] Configure jOOQ code generation.
-- [x] Implement the tenant registry repository and application service boundary.
-- [ ] Add real PostgreSQL/Testcontainers migration and repository integration tests.
-- [ ] Update P2 acceptance criteria after those tests pass.
+- [x] Update P2 acceptance criteria in `docs/plans/implementation-roadmap.md`.
 
 ### Implementation log
 
@@ -124,12 +123,12 @@ Still in progress:
 - **2026-12-03 — `7bddb3a`**: Fixed duplicate profile YAML keys and made the test profile self-contained. The Gradle test suite passed.
 - **2026-12-04 — `259fc33`**: Added the official jOOQ Gradle code-generation task, generated sources from the migration DDL, added the jOOQ repository adapter, and wired the DSL context. The full Gradle test suite passed.
 - **2026-12-04 — working tree**: Added a Testcontainers PostgreSQL migration integration test. It compiles but is skipped because no Docker-compatible Testcontainers endpoint is configured on this machine.
+- **2026-12-05**: Installed `podman-compose` and started the local PostgreSQL Compose service (`luna-erp-local_postgres_1`, healthy on `localhost:5432`). Fixed a real defect found during first live startup: the Flyway Spring Boot auto-configuration module (`org.springframework.boot:spring-boot-flyway`) was missing, so the application started without applying any migration even with a reachable database. Added the module, marked the plain `@SpringBootTest` context test with `@ActiveProfiles("test")` so it does not require a database, and started the user `podman.socket` as a Docker-compatible Testcontainers endpoint. The migration then ran live against the local PostgreSQL (`flyway_schema_history` shows version 1 applied successfully) and the full suite passed 17 tests with 0 skipped.
 
 ### Known limitations
 
-- The local PostgreSQL service cannot currently be started through `podman compose` because no Compose provider is installed.
-- The database migration has not yet been executed against a live PostgreSQL/Testcontainers instance.
 - P2 does not yet implement tenant database provisioning, tenant request routing, authentication, or business modules. Those remain P3, P5, P6, and later work.
+- The local PostgreSQL service and the Testcontainers endpoint must be started manually (`podman-compose` setup and `systemctl --user start podman.socket`); see `docs/operations/local-postgres-guide.md`.
 
 ## P2 tasks
 

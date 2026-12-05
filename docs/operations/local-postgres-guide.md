@@ -2,7 +2,7 @@
 
 **Purpose:** Start the Luna ERP control-plane PostgreSQL database with a project-managed Compose file.  
 **Status:** P2 implementation guide  
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-05
 
 ## What this provides
 
@@ -139,4 +139,12 @@ Confirm that the username, password, and database name are present in `.env`.
 
 ### Compose command is unavailable
 
-Podman itself may be installed without a Compose provider. Install/configure a Compose provider through the machine’s package or desktop tooling, or use Docker Desktop. Do not replace the project Compose file with an ad-hoc command.
+Podman itself may be installed without a Compose provider. On Fedora, install the `podman-compose` provider:
+
+```bash
+sudo dnf install podman-compose
+```
+
+Then `podman compose ...` uses `podman-compose` automatically. Alternatively, install/configure a Compose provider through Podman Desktop, or use Docker Desktop. Do not replace the project Compose file with an ad-hoc command.
+
+When pulling the `postgres` image for the first time, Podman asks which registry to use for the short name. Select `docker.io/library/postgres` — that is the official image; Fedora and Red Hat registries do not host it.
