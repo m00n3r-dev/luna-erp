@@ -70,13 +70,13 @@ authentication (P6), or audit events (P7).
 - [x] Branch `feat/p4-jooq-persistence` created from `master`, rebased onto
       `feat/p3-tenant-provisioning` (P4 is stacked on P3).
 - [x] This P4 guide created as the progress/handoff tracker.
-- [ ] P4-001 reproducible jOOQ code generation implemented and documented.
+- [x] P4-001 reproducible jOOQ code generation implemented and documented.
 - [ ] P4-002 transaction conventions, ArchUnit rules, and tests implemented.
 - [ ] Roadmap P4 criteria checked; docs updated.
 
 ## Implementation status
 
-**Current status:** Just started
+**Current status:** P4-001 done; P4-002 next
 **Last reviewed:** 2026-12-05
 
 ### Implementation log
@@ -89,6 +89,27 @@ authentication (P6), or audit events (P7).
   roadmap P4 section, and existing P2/P3 persistence code
   (`JooqConfiguration`, `JooqTenantRegistryRepository`, `TenantRegistryService`,
   `TenantProvisioningService`).
+- **2026-12-05 — commit `dc5e37f` — P4-001 done**: jOOQ codegen now covers both
+  migration folders and is documented in
+  `docs/reference/jooq-codegen.md` (indexed in `docs/README.md`). Two real
+  defects fixed in `api/build.gradle.kts` +
+  `db/migration/tenant/V1__tenant_baseline.sql`:
+  1. The `scripts` property is ONE ant-style glob; jOOQ's `FilePattern` never
+     splits on commas, so the earlier comma-separated wildcard value silently
+     parsed zero files and generated an empty schema while the build still
+     "succeeded" (debug log showed 0 tables fetched, only H2
+     INFORMATION_SCHEMA queries). Fixed with a single glob
+     `src/main/resources/db/migration/**/*.sql`.
+  2. The tenant baseline's `current_database()` INSERT cannot be simulated by
+     the codegen parser's H2 translation and failed generation outright; it is
+     now wrapped in `/* [jooq ignore start] */ … /* [jooq ignore stop] */`
+     tokens (parser strips them; Flyway executes the statement normally).
+     Note: the token text is exactly `[jooq ignore start]`/`[jooq ignore
+     stop]` — plain `[ignore]` markers are NOT recognized.
+  Verified: `jooqCodegen` generates 9 files including both `tenant_registry`
+  and `tenant_schema_info` in lowercase; full clean test via Podman
+  Testcontainers: 33 tests, 0 skipped, 0 failures. Both gotchas are
+  documented with the workflow in `docs/reference/jooq-codegen.md`.
 
 ### Known limitations
 
@@ -103,11 +124,26 @@ authentication (P6), or audit events (P7).
 
 **Priority:** High
 **Depends on:** P3-001
-**Status:** Not started
+**Status:** Done (2026-12-05, commit `dc5e37f`)
 
-Goal: generation from the PostgreSQL schema as a reproducible build step —
-generated classes compile, generation is repeatable, and the workflow
-(add migration → regenerate → use the type-safe API) is documented.
+Implemented:
+
+- `jooqCodegen` (Gradle plugin `org.jooq.jooq-codegen-gradle`, DDLDatabase)
+  parses `db/migration/**/*.sql` (control + tenant folders) offline — never a
+  live database. Output: `build/generated-src/jooq/main`, package
+  `com.luna_erp.app.platform.persistence.generated`; wired into `compileJava`
+  so every build regenerates.
+- `sort = semantic` orders versions like Flyway; `defaultNameCase = "lower"`
+  keeps identifiers PostgreSQL-compatible (see P3 guide).
+- PostgreSQL-only SQL (e.g. `current_database()`) is wrapped in
+  `[jooq ignore start]`/`[jooq ignore stop]` comment tokens that the parser
+  strips and Flyway ignores.
+- The workflow (add migration → regenerate → type-safe API) and all gotchas
+  are documented in `docs/reference/jooq-codegen.md` (indexed in
+  `docs/README.md`).
+- Verified: generation repeatable via `clean` + `jooqCodegen` (empty
+  `build/`), both tables generated lowercase, full clean test 33 tests,
+  0 skipped, 0 failures via Podman Testcontainers.
 
 ### P4-002 — Establish transaction conventions
 

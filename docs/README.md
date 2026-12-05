@@ -41,7 +41,9 @@ Deployment, backup, recovery, incident response, monitoring, and support procedu
 
 ### Reference
 
-API contracts, configuration reference, database reference, and generated technical reference belong here. This directory is currently reserved for future reference documentation.
+API contracts, configuration reference, database reference, and generated technical reference belong here.
+
+- [`reference/jooq-codegen.md`](reference/jooq-codegen.md)
 
 ## Documentation rules
 
