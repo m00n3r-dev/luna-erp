@@ -65,7 +65,7 @@ database (routing itself is P5).
 - [x] P3-001 tenant migration baseline implemented and tested (commit `cab1c18`).
 - [x] P3-002 provisioning workflow implemented and tested (commits `e23c158`,
       `5e6b1d2`, `4dbb3d6`).
-- [ ] P3 docs finalized and roadmap updated. ← next step
+- [x] P3 docs finalized and roadmap updated (commit `622a671`).
 
 ## Implementation status
 
@@ -194,7 +194,7 @@ Implemented:
 - [x] Migration state is recorded in the control plane.
 - [x] A tenant becomes active only after database creation, migration, and
       verification succeed (proven by an integration test).
-- [ ] The P3 acceptance criteria in `docs/plans/implementation-roadmap.md` are
+- [x] The P3 acceptance criteria in `docs/plans/implementation-roadmap.md` are
       checked off.
 - [x] All tests pass; no secrets, credentials, or build output committed.
 
