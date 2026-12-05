@@ -2,6 +2,7 @@ package com.luna_erp.app.platform.tenant;
 
 import com.luna_erp.app.platform.persistence.generated.tables.records.TenantRegistryRecord;
 import org.jooq.DSLContext;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.stereotype.Repository;
 
@@ -16,7 +17,8 @@ public class JooqTenantRegistryRepository implements TenantRegistryRepository {
 
     private final DSLContext dsl;
 
-    public JooqTenantRegistryRepository(DSLContext dsl) {
+    public JooqTenantRegistryRepository(
+            @Qualifier("controlDslContext") DSLContext dsl) {
         this.dsl = dsl;
     }
 

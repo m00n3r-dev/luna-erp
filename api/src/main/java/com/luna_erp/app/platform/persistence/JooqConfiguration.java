@@ -14,7 +14,12 @@ import javax.sql.DataSource;
 @ConditionalOnBean(DataSource.class)
 public class JooqConfiguration {
 
-    @Bean
+    /**
+     * The control-plane context. Named so tenant routing can add its own
+     * {@code @Primary} routed context without this one ever being shadowed
+     * for the registry, which must always talk to the control database.
+     */
+    @Bean("controlDslContext")
     DSLContext dslContext(DataSource dataSource) {
         return DSL.using(new TransactionAwareDataSourceProxy(dataSource), SQLDialect.POSTGRES);
     }
