@@ -160,25 +160,27 @@ P0 Foundation
 
 ### Tasks
 
-- [ ] **P4-001 — Configure jOOQ code generation**
+- [x] **P4-001 — Configure jOOQ code generation**
   - Scope: Generate classes from the PostgreSQL schema in a reproducible build step.
   - Depends on: P3-001.
   - Acceptance: Generated classes compile and generation is repeatable.
   - Verification: Generation and build test.
   - Priority: High.
+  - Done: 2026-12-05, commit `dc5e37f` (guide: `docs/guides/p4-jooq-persistence-guide.md`; reference: `docs/reference/jooq-codegen.md`). DDLDatabase parses both migration folders offline, wired into `compileJava`.
 
-- [ ] **P4-002 — Establish transaction conventions**
+- [x] **P4-002 — Establish transaction conventions**
   - Scope: Application-service transaction boundaries, repository conventions, and transaction error handling.
   - Depends on: P4-001.
   - Acceptance: Services own transaction boundaries; controllers cannot bypass persistence rules.
   - Verification: ArchUnit and integration tests.
   - Priority: High.
+  - Done: 2026-12-05, commits `75ebf03` (ArchUnit rules) and the rollback-test commit (guide: `docs/guides/p4-jooq-persistence-guide.md`). ArchUnit enforces service-owned `@Transactional`, layer isolation, generated-class visibility; PostgreSQL integration test proves commit and rollback through production wiring (2026-12-05, 0 skipped).
 
 ### Phase exit criteria
 
-- [ ] jOOQ generation is documented and reproducible.
-- [ ] Transactions are owned by application services.
-- [ ] Persistence code is isolated from API DTOs.
+- [x] jOOQ generation is documented and reproducible.
+- [x] Transactions are owned by application services.
+- [x] Persistence code is isolated from API DTOs.
 
 ---
 

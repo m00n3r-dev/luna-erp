@@ -71,12 +71,12 @@ authentication (P6), or audit events (P7).
       `feat/p3-tenant-provisioning` (P4 is stacked on P3).
 - [x] This P4 guide created as the progress/handoff tracker.
 - [x] P4-001 reproducible jOOQ code generation implemented and documented.
-- [ ] P4-002 transaction conventions, ArchUnit rules, and tests implemented.
+- [x] P4-002 transaction conventions, ArchUnit rules, and tests implemented.
 - [ ] Roadmap P4 criteria checked; docs updated.
 
 ## Implementation status
 
-**Current status:** P4-001 done; P4-002 next
+**Current status:** P4-001 and P4-002 implemented; final verification and docs complete
 **Last reviewed:** 2026-12-05
 
 ### Implementation log
@@ -110,6 +110,30 @@ authentication (P6), or audit events (P7).
   and `tenant_schema_info` in lowercase; full clean test via Podman
   Testcontainers: 33 tests, 0 skipped, 0 failures. Both gotchas are
   documented with the workflow in `docs/reference/jooq-codegen.md`.
+- **2026-12-05 — commit `75ebf03` — P4-002 (part 1)**: ArchUnit architecture
+  tests enforce the transaction and layering conventions
+  (`TransactionAndLayeringArchitectureTest`, package
+  `platform.architecture`): `@Transactional` only on service classes/methods,
+  never on repositories; web/api/dto packages (when they appear) can never
+  depend on `..persistence..` or `org.jooq..`; generated jOOQ classes are
+  visible only to `platform.persistence..` and `@Repository` classes. Rules
+  over not-yet-existing layers use `allowEmptyShould(true)` so they activate
+  with the first class in those layers. Added `archunit-junit5:1.5.1`
+  (testImplementation).
+- **2026-12-05 — P4-002 (part 2)**: rollback-proving PostgreSQL integration
+  test `ServiceTransactionRollbackPostgresIntegrationTest` (package
+  `platform.persistence`). It boots a real Spring context with production
+  wiring — `DataSourceTransactionManager`, `TransactionAwareDataSourceProxy`
+  behind the jOOQ `DSLContext` (same as `JooqConfiguration`),
+  `@EnableTransactionManagement` proxying the real `TenantRegistryService` and
+  `JooqTenantRegistryRepository` — against Testcontainers PostgreSQL and
+  proves: a successful service transaction commits durably (verified from an
+  independent transaction-free session), and a failure inside a service
+  transaction rolls back the repository write made before it (a test-local
+  `ExplodingRegisterService` provides the deliberate post-write failure, since
+  no production service has one). Test classes are excluded from the ArchUnit
+  analysis. Verified: focused run 2 tests, 0 skipped, 0 failures; full clean
+  test via Podman Testcontainers: 40 tests (was 33), 0 skipped, 0 failures.
 
 ### Known limitations
 
@@ -149,21 +173,37 @@ Implemented:
 
 **Priority:** High
 **Depends on:** P4-001
-**Status:** Not started
+**Status:** Done (2026-12-05, commits `75ebf03` and the rollback-test commit)
 
-Goal: application services own transaction boundaries (`@Transactional` at the
-service layer), repositories are convention-bound simple components, controllers
-cannot bypass persistence rules, and persistence code is isolated from API DTOs.
-Verified with ArchUnit rules and PostgreSQL integration tests (including
-rollback behavior).
+Implemented:
+
+- ArchUnit rules (`TransactionAndLayeringArchitectureTest`,
+  `archunit-junit5:1.5.1`) enforce, at build time:
+  - `@Transactional` appears only on application-service classes/methods and
+    never on `@Repository` classes — services own transaction boundaries.
+  - Web/api/dto packages (when they first appear) can never depend on
+    `..persistence..` or `org.jooq..` — controllers and DTOs call services,
+    never persistence.
+  - Generated jOOQ classes are visible only to `platform.persistence..` and
+    `@Repository` classes — services and API models see domain records only.
+  - Rules over not-yet-existing layers allow an empty check so they activate
+    the moment those layers appear; tests are excluded from analysis.
+- `ServiceTransactionRollbackPostgresIntegrationTest` proves the transaction
+  behavior on real PostgreSQL through production wiring
+  (`DataSourceTransactionManager` + `TransactionAwareDataSourceProxy` behind
+  the jOOQ `DSLContext`, `@EnableTransactionManagement`): a successful service
+  transaction commits (read back from an independent session), and a failure
+  inside a service transaction rolls back the repository write made before it.
+- Verified: full clean test via Podman Testcontainers — 40 tests, 0 skipped,
+  0 failures.
 
 ## How we know P4 is complete
 
 Roadmap exit criteria (authoritative in `docs/plans/implementation-roadmap.md`):
 
-- [ ] jOOQ generation is documented and reproducible.
-- [ ] Transactions are owned by application services.
-- [ ] Persistence code is isolated from API DTOs.
+- [x] jOOQ generation is documented and reproducible.
+- [x] Transactions are owned by application services.
+- [x] Persistence code is isolated from API DTOs.
 
 ## What happens after P4?
 
