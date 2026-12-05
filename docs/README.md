@@ -32,6 +32,8 @@ Plain-language explanations and phase-specific instructions.
 - [`guides/p1-environment-variables.md`](guides/p1-environment-variables.md)
 - [`guides/p2-control-plane-tenant-registry-guide.md`](guides/p2-control-plane-tenant-registry-guide.md)
 - [`guides/p3-tenant-provisioning-guide.md`](guides/p3-tenant-provisioning-guide.md)
+- [`guides/p4-jooq-persistence-guide.md`](guides/p4-jooq-persistence-guide.md)
+- [`guides/p5-tenant-routing-guide.md`](guides/p5-tenant-routing-guide.md)
 
 ### Operations
 

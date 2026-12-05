@@ -71,15 +71,20 @@ routing (P5-002) at all.
 - [x] Branch `feat/p5-tenant-routing` created from `feat/p4-jooq-persistence`
       (P5 is stacked on P4 → P3).
 - [x] This P5 guide created as the progress/handoff tracker.
-- [ ] P5-001 trusted tenant resolver implemented and security-tested.
-- [ ] P5-002 routing connection provider and tenant context implemented.
-- [ ] P5-002 two-tenant isolation PostgreSQL test passing.
-- [ ] P5-003 context cleanup and concurrency tests passing.
-- [ ] Roadmap P5 criteria checked; docs updated.
+- [x] P5-001 trusted tenant resolver implemented and security-tested
+      (commit `342c196`).
+- [x] P5-002 routing connection provider and tenant context implemented
+      (commits `51a7822`, `0a3c8c6`).
+- [x] P5-002 two-tenant isolation PostgreSQL test passing (4 tests, 0 skipped).
+- [x] P5-003 context cleanup and concurrency tests passing (commit `513c4d7`,
+      5 tests, 0 skipped).
+- [x] Roadmap P5 criteria checked; docs updated.
+- [x] Full clean suite green: 59 tests, 0 skipped, 0 failures, 0 errors
+      (all PostgreSQL integration tests ran via Podman Testcontainers).
 
 ## Implementation status
 
-**Current status:** In progress
+**Current status:** Complete (not merged; branch stacked on P4 → P3)
 **Last reviewed:** 2026-12-05
 
 ### Implementation log
@@ -91,6 +96,40 @@ routing (P5-002) at all.
   `feat/p5-tenant-routing` from `feat/p4-jooq-persistence` and this guide.
   Design decision: implement host-mapping resolution now (P6-001 not started);
   resolver exposes a strategy seam for claim-based resolution in P6.
+- **2026-12-05 — commit `342c196`** `feat(p5): trusted tenant resolver with
+  server-controlled host mapping`: `TenantContext` (ThreadLocal holder),
+  `TenantResolutionStrategy`, `ConfiguredHostTenantResolutionStrategy` (exact
+  match, then longest-suffix match; case/trailing-dot normalized; live-map
+  lookups so tests can add mappings after wiring), `TenantResolver`
+  (strategies → `requireUsable` → bind), `TenantResolutionException`,
+  `TenantDatabaseNames`. `TenantResolverSecurityTest`: 10 tests, 0 skipped,
+  0 failures — including database-name-shaped hosts never selecting a tenant.
+- **2026-12-05 — commit `51a7822`** `feat(p5): wire tenant routing into the
+  jOOQ execution path`: `TenantRoutingConfiguration` (host-mappings
+  configuration bean, request-host supplier via `RequestContextHolder`,
+  routing `ConnectionProvider` from `luna.tenant.database.*`, `@Primary`
+  routed `DSLContext`), control context renamed to named bean
+  `controlDslContext` with `@Qualifier` in `JooqTenantRegistryRepository` so
+  the registry can never be shadowed onto a routed context.
+- **2026-12-05 — commit `0a3c8c6`** `test(p5): prove queries route to the
+  selected tenant and never cross databases`:
+  `TenantRoutingPostgresIntegrationTest` on real PostgreSQL (Testcontainers
+  via Podman): two tenants provisioned, each writes/reads only its own rows
+  through the routed context; no-context, unknown-id, and disabled-tenant
+  queries rejected before any connection opens. 4 tests, 0 skipped.
+- **2026-12-05 — commit `513c4d7`** `feat(p5): clear tenant context at the
+  servlet-filter execution boundary`: `TenantContextFilter`
+  (`OncePerRequestFilter`, conditional on the registry) resolves inside the
+  chain and clears in `finally`; `TenantContext.runWithReturning` added
+  (returning variant, `runWith` delegates). `TenantContextCleanupTest`:
+  cleared after success, after handler exception, and when resolution itself
+  fails; nesting restores the previous binding; 16 threads × 200 iterations
+  show no cross-thread leakage. 5 tests, 0 skipped, 0 failures.
+- **2026-12-05 — docs commit**: roadmap P5 tasks and exit criteria checked
+  with verification references; this guide updated. Full clean suite after
+  all P5 code: **59 tests, 0 skipped, 0 failures, 0 errors** (`clean test`
+  with `DOCKER_HOST=unix:///run/user/1000/podman/podman.sock`; all 6
+  PostgreSQL integration test classes ran).
 
 ### Known limitations
 
@@ -110,7 +149,7 @@ routing (P5-002) at all.
 **Priority:** Critical
 **Depends on:** P2-002 and P6-001 (P6-001 deferred; host-mapping path first —
 see sequencing note above)
-**Status:** In progress
+**Status:** Done (2026-12-05)
 
 Plan:
 
@@ -133,7 +172,7 @@ Plan:
 
 **Priority:** Critical
 **Depends on:** P3-002, P4-001, and P5-001
-**Status:** Not started
+**Status:** Done (2026-12-05)
 
 Plan:
 
@@ -152,7 +191,7 @@ Plan:
 
 **Priority:** Critical
 **Depends on:** P5-002
-**Status:** Not started
+**Status:** Done (2026-12-05)
 
 Plan:
 
@@ -166,9 +205,14 @@ Plan:
 
 Roadmap exit criteria (authoritative in `docs/plans/implementation-roadmap.md`):
 
-- [ ] Missing, unknown, disabled, and unauthorized tenants are rejected.
-- [ ] Two tenants cannot observe each other's data.
-- [ ] Tenant context is cleared on success and failure paths.
+- [x] Missing, unknown, disabled, and unauthorized tenants are rejected.
+      (`TenantResolverSecurityTest`, `TenantRoutingPostgresIntegrationTest`.)
+- [x] Two tenants cannot observe each other’s data.
+      (`TenantRoutingPostgresIntegrationTest` on real PostgreSQL.)
+- [x] Tenant context is cleared on success and failure paths.
+      (`TenantContextCleanupTest`.)
+
+Full clean suite as of 2026-12-05: 59 tests, 0 skipped, 0 failures, 0 errors.
 
 ## What happens after P5?
 

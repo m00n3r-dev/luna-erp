@@ -190,32 +190,54 @@ P0 Foundation
 
 ### Tasks
 
-- [ ] **P5-001 — Implement trusted tenant resolver**
+- [x] **P5-001 — Implement trusted tenant resolver**
   - Scope: Resolve tenant from validated identity claims or server-controlled host mapping.
   - Depends on: P2-002 and P6-001.
   - Acceptance: Client-supplied arbitrary database names or URLs are never accepted.
   - Verification: Resolver security tests.
   - Priority: Critical.
+  - Status: Done (2026-12-05). Host-mapping path implemented first (P6-001 not
+    started); `TenantResolutionStrategy` is the seam for claim-based resolution
+    in P6. Security tests: `TenantResolverSecurityTest` (10 tests) proves
+    client-supplied database names are never accepted, database-name-shaped
+    hosts never select a tenant, and unknown/disabled/failed tenants are
+    rejected before anything binds.
 
-- [ ] **P5-002 — Implement database-per-tenant routing**
+- [x] **P5-002 — Implement database-per-tenant routing**
   - Scope: Routing connection provider, connection lifecycle, and tenant database lookup.
   - Depends on: P3-002, P4-001, and P5-001.
   - Acceptance: Queries route to the selected tenant and never cross databases.
   - Verification: Two-tenant isolation test.
   - Priority: Critical.
+  - Status: Done (2026-12-05). `TenantRoutingConnectionProvider` (jOOQ
+    `ConnectionProvider`) validates through `TenantRegistryService.requireUsable`
+    before opening any connection; the tenant-routed `DSLContext` is `@Primary`
+    while the registry stays pinned to the named `controlDslContext`. The
+    two-tenant isolation test (`TenantRoutingPostgresIntegrationTest`, real
+    PostgreSQL via Testcontainers) proves each tenant sees only its own rows
+    and unknown/disabled tenants are rejected before a connection opens.
 
-- [ ] **P5-003 — Clear tenant context across execution boundaries**
+- [x] **P5-003 — Clear tenant context across execution boundaries**
   - Scope: Request cleanup, async work, scheduled jobs, and message consumers.
   - Depends on: P5-002.
   - Acceptance: No tenant context leaks between requests or jobs.
   - Verification: Concurrency and cleanup tests.
   - Priority: Critical.
+  - Status: Done (2026-12-05). `TenantContextFilter` (servlet boundary) clears
+    the context in a `finally` block on success and failure paths;
+    `TenantContext.runWith`/`runWithReturning` restore the previous binding for
+    nested/async boundaries. `TenantContextCleanupTest` proves cleanup after
+    success, handler failure, and resolution failure, plus a 16-thread
+    parallel test with no cross-thread leakage.
 
 ### Phase exit criteria
 
-- [ ] Missing, unknown, disabled, and unauthorized tenants are rejected.
-- [ ] Two tenants cannot observe each other’s data.
-- [ ] Tenant context is cleared on success and failure paths.
+- [x] Missing, unknown, disabled, and unauthorized tenants are rejected.
+  (Verified by `TenantResolverSecurityTest` and `TenantRoutingPostgresIntegrationTest`.)
+- [x] Two tenants cannot observe each other’s data.
+  (Verified by `TenantRoutingPostgresIntegrationTest` on real PostgreSQL.)
+- [x] Tenant context is cleared on success and failure paths.
+  (Verified by `TenantContextCleanupTest`.)
 
 ---
 
