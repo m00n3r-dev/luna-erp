@@ -1,0 +1,132 @@
+# P4 — jOOQ Persistence Foundation
+
+**Status:** In progress
+**Last updated:** 2026-12-05
+**Depends on:** P2 control-plane tenant registry (merged to `master`) and P3 tenant
+migration baseline (P4-001 depends on P3-001).
+
+## What is P4?
+
+P1 made the app configurable, P2 gave it a registry of customers, P3 gave it the
+ability to build each customer's database. None of that stores *business data* yet
+(invoices, customers, ledger entries).
+
+P4 builds the **rules of the road** every future business module will drive on:
+
+1. **P4-001 — reproducible jOOQ code generation.** Every table in our Flyway
+   migrations automatically becomes a type-safe Java class. A typo in a table or
+   column name fails the *build*, not a customer request at runtime.
+2. **P4-002 — transaction and layering conventions, enforced by the build.**
+   Application services own transaction boundaries; repositories are simple
+   read/write components; web/DTO code can never reach persistence code directly.
+   ArchUnit tests read the source and fail the build if a rule is broken, and
+   PostgreSQL integration tests prove transactions roll back on failure.
+
+P4 explicitly does **not** include business modules, tenant routing (P5),
+authentication (P6), or audit events (P7).
+
+## How to resume this work (for any agent, including a fresh session)
+
+1. Read `AGENTS.md`, `docs/architecture/architecture-decisions.md` (especially
+   §5 Persistence, §6 Migrations, §12 Tests, §13 Package boundaries), and
+   `docs/plans/implementation-roadmap.md` (P4 section) first.
+2. Work happens on branch `feat/p4-jooq-persistence`, based on `master` after the
+   P2 merge (`8991df5`). P3 (`feat/p3-tenant-provisioning`) is separate and not
+   yet merged; P4-001 only depends on P3-001's migration *file*, which is part of
+   P3 — if that file is missing, P3 must be merged or its baseline migration
+   brought over first.
+3. **Update this guide every working session**: check off completed checklist
+   items, append an Implementation log entry with date/commit/commands/tests,
+   and keep "Current work state" accurate. This guide is the handoff document.
+4. Keep commits small and meaningful; run tests before claiming anything works.
+
+### Environment facts you will need
+
+- Machine: Fedora, rootless Podman 5.8.9, no Docker. Compose provider is
+  `podman-compose` (installed via `sudo dnf install podman-compose`).
+- Local control-plane PostgreSQL: `podman compose --env-file infra/postgres/.env
+  -f infra/postgres/compose.yaml up -d` (container `luna-erp-local_postgres_1`,
+  healthy on localhost:5432). Real `infra/postgres/.env` exists, is git-ignored;
+  never display or commit its values.
+- Testcontainers endpoint: `systemctl --user start podman.socket`, then run
+  Gradle with `DOCKER_HOST=unix:///run/user/1000/podman/podman.sock`.
+- Gradle: `api/` is the Gradle root (root project `app`). Run from `api/`:
+  `./gradlew -Dorg.gradle.java.installations.paths=/usr/lib/jvm/java-25-openjdk clean test`
+  (add `--no-configuration-cache` if the config cache misbehaves).
+  Never `:api:test` — there is no `api` subproject.
+- App start (local): from repo root `set -a; source infra/postgres/.env; set +a`,
+  then from `api/` run `bootRun`. Spring Boot 4 needs
+  `org.springframework.boot:spring-boot-flyway` for Flyway auto-configuration
+  (already in `build.gradle.kts`; missing it = silent no-migration startup).
+- jOOQ codegen reads migration DDL via DDLDatabase (see `jooq` block in
+  `api/build.gradle.kts`). It never connects to a live database during builds.
+  **`defaultNameCase = "lower"` is load-bearing** — without it the generator
+  emits quoted uppercase identifiers PostgreSQL can never match (see P3 guide,
+  commit `e23c158` on `feat/p3-tenant-provisioning`).
+
+### Current work state
+
+- [ ] Branch `feat/p4-jooq-persistence` created from post-P2 `master`.
+- [ ] This P4 guide created as the progress/handoff tracker.
+- [ ] P4-001 reproducible jOOQ code generation implemented and documented.
+- [ ] P4-002 transaction conventions, ArchUnit rules, and tests implemented.
+- [ ] Roadmap P4 criteria checked; docs updated.
+
+## Implementation status
+
+**Current status:** Just started
+**Last reviewed:** 2026-12-05
+
+### Implementation log
+
+- **2026-12-05 — working tree**: Read architecture decisions (§5, §6, §12, §13),
+  roadmap P4 section, and existing P2/P3 persistence code
+  (`JooqConfiguration`, `JooqTenantRegistryRepository`, `TenantRegistryService`,
+  `TenantProvisioningService`). Created branch `feat/p4-jooq-persistence` from
+  `master` and this guide.
+
+### Known limitations
+
+- P3 is not merged; P4-001's codegen input includes `db/migration/tenant/*.sql`
+  from P3. If P3 is still unmerged when P4 proceeds, resolve first (merge P3 or
+  pick up the baseline migration file on this branch and record the decision).
+- P4 delivers conventions and a reference slice, not business tables. Business
+  modules start in later phases and must follow these conventions.
+
+## P4 tasks
+
+### P4-001 — Configure jOOQ code generation
+
+**Priority:** High
+**Depends on:** P3-001
+**Status:** Not started
+
+Goal: generation from the PostgreSQL schema as a reproducible build step —
+generated classes compile, generation is repeatable, and the workflow
+(add migration → regenerate → use the type-safe API) is documented.
+
+### P4-002 — Establish transaction conventions
+
+**Priority:** High
+**Depends on:** P4-001
+**Status:** Not started
+
+Goal: application services own transaction boundaries (`@Transactional` at the
+service layer), repositories are convention-bound simple components, controllers
+cannot bypass persistence rules, and persistence code is isolated from API DTOs.
+Verified with ArchUnit rules and PostgreSQL integration tests (including
+rollback behavior).
+
+## How we know P4 is complete
+
+Roadmap exit criteria (authoritative in `docs/plans/implementation-roadmap.md`):
+
+- [ ] jOOQ generation is documented and reproducible.
+- [ ] Transactions are owned by application services.
+- [ ] Persistence code is isolated from API DTOs.
+
+## What happens after P4?
+
+P5 (tenant resolution and routing) picks the correct tenant database for each
+request — P4 makes the code that will run against those databases type-safe and
+correctly layered.
