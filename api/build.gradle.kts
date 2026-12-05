@@ -61,6 +61,15 @@ jooq {
 						key = "sort"
 						value = "semantic"
 					}
+					// Flyway applies these migrations to PostgreSQL, which folds
+					// unquoted identifiers to lowercase. Generated code must match:
+					// the DDL parser's default H2-style upper-casing renders quoted
+					// uppercase SQL ("TENANT_REGISTRY") that PostgreSQL never
+					// matches. "lower" emits quoted lowercase names.
+					property {
+						key = "defaultNameCase"
+						value = "lower"
+					}
 				}
 			}
 			generate {
