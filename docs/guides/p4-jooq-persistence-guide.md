@@ -30,11 +30,12 @@ authentication (P6), or audit events (P7).
 1. Read `AGENTS.md`, `docs/architecture/architecture-decisions.md` (especially
    §5 Persistence, §6 Migrations, §12 Tests, §13 Package boundaries), and
    `docs/plans/implementation-roadmap.md` (P4 section) first.
-2. Work happens on branch `feat/p4-jooq-persistence`, based on `master` after the
-   P2 merge (`8991df5`). P3 (`feat/p3-tenant-provisioning`) is separate and not
-   yet merged; P4-001 only depends on P3-001's migration *file*, which is part of
-   P3 — if that file is missing, P3 must be merged or its baseline migration
-   brought over first.
+2. Work happens on branch `feat/p4-jooq-persistence`, **stacked on
+   `feat/p3-tenant-provisioning`** (rebased 2026-12-05, guide commit `a24a7e0`).
+   P4-001's codegen input includes the P3 tenant baseline migration, so this
+   branch contains all P3 commits; merging P4 to `master` after P3 brings both.
+   Do not rebase onto bare `master` — the `tenant/` migration folder and the
+   `defaultNameCase = "lower"` codegen fix live only on the P3 branch.
 3. **Update this guide every working session**: check off completed checklist
    items, append an Implementation log entry with date/commit/commands/tests,
    and keep "Current work state" accurate. This guide is the handoff document.
@@ -66,8 +67,9 @@ authentication (P6), or audit events (P7).
 
 ### Current work state
 
-- [ ] Branch `feat/p4-jooq-persistence` created from post-P2 `master`.
-- [ ] This P4 guide created as the progress/handoff tracker.
+- [x] Branch `feat/p4-jooq-persistence` created from `master`, rebased onto
+      `feat/p3-tenant-provisioning` (P4 is stacked on P3).
+- [x] This P4 guide created as the progress/handoff tracker.
 - [ ] P4-001 reproducible jOOQ code generation implemented and documented.
 - [ ] P4-002 transaction conventions, ArchUnit rules, and tests implemented.
 - [ ] Roadmap P4 criteria checked; docs updated.
@@ -79,17 +81,19 @@ authentication (P6), or audit events (P7).
 
 ### Implementation log
 
+- **2026-12-05 — commit `a24a7e0`**: Created branch `feat/p4-jooq-persistence`
+  from `master` and this guide; rebased onto `feat/p3-tenant-provisioning`
+  because P4-001 codegen must read the P3 `tenant/` migration folder and needs
+  the `defaultNameCase = "lower"` fix (both P3-only).
 - **2026-12-05 — working tree**: Read architecture decisions (§5, §6, §12, §13),
   roadmap P4 section, and existing P2/P3 persistence code
   (`JooqConfiguration`, `JooqTenantRegistryRepository`, `TenantRegistryService`,
-  `TenantProvisioningService`). Created branch `feat/p4-jooq-persistence` from
-  `master` and this guide.
+  `TenantProvisioningService`).
 
 ### Known limitations
 
-- P3 is not merged; P4-001's codegen input includes `db/migration/tenant/*.sql`
-  from P3. If P3 is still unmerged when P4 proceeds, resolve first (merge P3 or
-  pick up the baseline migration file on this branch and record the decision).
+- This branch is stacked on unmerged P3 (`feat/p3-tenant-provisioning`); see
+  "How to resume" item 2. Merge order must be P3 then P4.
 - P4 delivers conventions and a reference slice, not business tables. Business
   modules start in later phases and must follow these conventions.
 
