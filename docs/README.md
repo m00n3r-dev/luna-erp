@@ -31,6 +31,7 @@ Plain-language explanations and phase-specific instructions.
 - [`guides/p1-configuration-simple-guide.md`](guides/p1-configuration-simple-guide.md)
 - [`guides/p1-environment-variables.md`](guides/p1-environment-variables.md)
 - [`guides/p2-control-plane-tenant-registry-guide.md`](guides/p2-control-plane-tenant-registry-guide.md)
+- [`guides/p3-tenant-provisioning-guide.md`](guides/p3-tenant-provisioning-guide.md)
 
 ### Operations
 
