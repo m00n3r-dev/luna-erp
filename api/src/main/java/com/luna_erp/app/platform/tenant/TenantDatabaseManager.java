@@ -1,5 +1,6 @@
 package com.luna_erp.app.platform.tenant;
 
+import com.luna_erp.app.platform.tenant.routing.TenantDatabaseNames;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.output.MigrateResult;
 import org.springframework.beans.factory.annotation.Value;
@@ -11,7 +12,6 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Locale;
 
 /**
  * Creates, migrates, and verifies tenant databases (architecture decisions §6
@@ -47,24 +47,12 @@ public class TenantDatabaseManager {
      * Derives the physical tenant database name from the registry's
      * {@code database_reference} (a logical, secret-reference style path such as
      * {@code secret-ref/acme}). The reference is never used as a database name
-     * directly; it is reduced to a safe PostgreSQL identifier.
+     * directly; it is reduced to a safe PostgreSQL identifier. Routing (P5)
+     * derives names through the same shared implementation, so provisioning
+     * and routing can never disagree.
      */
     public String deriveDatabaseName(String databaseReference) {
-        if (databaseReference == null || databaseReference.isBlank()) {
-            throw new IllegalArgumentException("databaseReference is required");
-        }
-        String normalized = databaseReference.toLowerCase(Locale.ROOT)
-                .replaceAll("[^a-z0-9]+", "_");
-        normalized = normalized.replaceAll("^_+", "").replaceAll("_+$", "");
-        if (normalized.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "databaseReference cannot be reduced to a database name");
-        }
-        if (normalized.length() > 63) {
-            normalized = normalized.substring(0, 63);
-            normalized = normalized.replaceAll("_+$", "");
-        }
-        return "luna_tenant_" + normalized;
+        return TenantDatabaseNames.derive(databaseReference);
     }
 
     /** Creates the tenant database if it does not already exist (idempotent). */
