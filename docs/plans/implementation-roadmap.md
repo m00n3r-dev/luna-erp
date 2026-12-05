@@ -130,25 +130,27 @@ P0 Foundation
 
 ### Tasks
 
-- [ ] **P3-001 — Create tenant schema migration baseline**
+- [x] **P3-001 — Create tenant schema migration baseline**
   - Scope: Initial tenant schema migration location and baseline tables.
   - Depends on: P0-001.
   - Acceptance: A fresh tenant database reaches the current schema using Flyway.
   - Verification: Testcontainers migration test.
   - Priority: Critical.
+  - Done: 2026-12-05, commit `cab1c18` (guide: `docs/guides/p3-tenant-provisioning-guide.md`).
 
-- [ ] **P3-002 — Implement tenant provisioning workflow**
+- [x] **P3-002 — Implement tenant provisioning workflow**
   - Scope: Register, create database, migrate, verify health, and activate.
   - Depends on: P2-002 and P3-001.
   - Acceptance: A tenant becomes active only after database creation, migration, and verification succeed.
   - Verification: Provisioning integration test.
   - Priority: Critical.
+  - Done: 2026-12-05, commits `e23c158`, `5e6b1d2`, `4dbb3d6` (Testcontainers provisioning integration test: end-to-end activate, no-op re-provision, failure leaves tenant inactive).
 
 ### Phase exit criteria
 
-- [ ] New tenants receive the complete current migration history.
-- [ ] Failed provisioning leaves the tenant inactive and diagnosable.
-- [ ] Migration state is recorded in the control plane.
+- [x] New tenants receive the complete current migration history.
+- [x] Failed provisioning leaves the tenant inactive and diagnosable.
+- [x] Migration state is recorded in the control plane.
 
 ---
 

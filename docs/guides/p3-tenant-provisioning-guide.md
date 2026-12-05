@@ -1,6 +1,6 @@
 # P3 — Tenant Database Provisioning
 
-**Status:** In progress  
+**Status:** Tasks complete; docs finalized  
 **Last updated:** 2026-12-05  
 **Depends on:** P2 control-plane tenant registry (merged to `master`)
 
@@ -63,8 +63,9 @@ database (routing itself is P5).
 - [x] Branch `feat/p3-tenant-provisioning` created from post-P2 `master`.
 - [x] This P3 guide created as the progress/handoff tracker.
 - [x] P3-001 tenant migration baseline implemented and tested (commit `cab1c18`).
-- [ ] P3-002 provisioning workflow implemented and tested. ← next step
-- [ ] P3 docs finalized and roadmap updated.
+- [x] P3-002 provisioning workflow implemented and tested (commits `e23c158`,
+      `5e6b1d2`, `4dbb3d6`).
+- [ ] P3 docs finalized and roadmap updated. ← next step
 
 ## Implementation status
 
@@ -90,6 +91,42 @@ database (routing itself is P5).
   static `@Container`, so a "no-op re-run" method can pre-migrate the database
   before a "fresh database" method — keep fresh-migrate and re-run assertions
   in one test method, ordered by design.
+- **2026-12-05 — commits `e23c158`, `5e6b1d2`, `4dbb3d6` — P3-002 done**:
+  Provisioning workflow implemented and verified end to end.
+  - `e23c158` fix: jOOQ DDLDatabase codegen upper-cased identifiers by default,
+    generating quoted uppercase SQL (`"TENANT_REGISTRY"`) that PostgreSQL never
+    matches (Flyway creates lowercase tables). Fixed in `api/build.gradle.kts`
+    with `defaultNameCase = "lower"` in the `jooq` block. Latent P2 defect —
+    surfaced by the first live registry write in the P3 integration test.
+    (Debugging note: `defaultNameCase`'s default is already `as_is`, which
+    skips the case-transforming listener and lets the internal H2 parser fold
+    names to uppercase; `lower` emits quoted lowercase names that match.)
+  - `5e6b1d2` feat: `TenantProvisioningService` (state-gated steps: create →
+    migrate → verify → activate; failure marks `PROVISIONING_FAILED`/`FAILED`
+    and never activates; retry resumes from recorded state) and
+    `TenantDatabaseManager` (server-side name derivation
+    `luna_tenant_<normalized>` with strict `[a-z][a-z0-9_]{0,62}` validation
+    before any SQL, idempotent `CREATE DATABASE`, Flyway tenant migration
+    returning `targetSchemaVersion`, schema verification query). Configuration:
+    `luna.tenant.database.url-template`, `.username`, `.password`,
+    `.migrations-location` (env-derived defaults; credentials never logged).
+  - `4dbb3d6` test: 8 unit tests (workflow walk, resume, failure paths,
+    VERIFIED-only activation, derivation) + 4 name-derivation tests +
+    `TenantProvisioningPostgresIntegrationTest` (Testcontainers
+    `postgres:17.6`, `@TestMethodOrder(OrderAnnotation)` over one shared
+    server: end-to-end provision+activate, no-op re-provision, forced
+    migration failure leaving tenant inactive).
+  Verified: same Podman Testcontainers command as P3-001 — focused
+  integration test 3/3 green, then full `clean test`: **33 tests, 0 skipped,
+  0 failures**.
+  Gotchas found this round:
+  - Testcontainers 2.0.5 `PostgreSQLContainer` is not a `DataSource`; wrap
+    `getJdbcUrl()` in Spring's `DriverManagerDataSource` (`SimpleDriverDataSource`
+    fails with "Driver has not been set" unless a driver instance is given).
+  - `DSL.using(url, user, password)` has no dialect parameter and renders with
+    a default dialect; always pass `SQLDialect.POSTGRES` (e.g.
+    `DSL.using(dataSource, SQLDialect.POSTGRES)`) when building a `DSLContext`
+    by hand in tests.
 
 ### Known limitations
 
@@ -123,38 +160,43 @@ Implemented:
 
 **Priority:** Critical  
 **Depends on:** P2-002 and P3-001  
-**Status:** Not started
+**Status:** Done (2026-12-05, commits `e23c158`, `5e6b1d2`, `4dbb3d6`)
 
-Implement the application service that walks a registered tenant through
-database creation, migration, verification, and activation.
+Implemented:
 
-Rules that must hold:
-
-- Provisioning advances the registry's `provisioning_state` step by step
-  (`PENDING` → `DATABASE_CREATED` → `MIGRATED` → `VERIFIED`); status becomes
-  `ACTIVE` only after `VERIFIED`.
-- Tenant database names are derived server-side from the registry's
-  `database_reference`; no client-supplied database names/URLs are ever used.
-- Database credentials for tenant connections come from configuration, never
-  from client input, and are never logged.
-- Failed provisioning marks the tenant `PROVISIONING_FAILED`/`FAILED` and never
-  activates it.
-- Migration state (`migration_version`) is recorded in the control plane after
-  migrating.
-- The workflow must be idempotent-friendly on retry and must be covered by a
-  real PostgreSQL integration test (Testcontainers; H2 is not acceptable).
+- `TenantProvisioningService` walks a registered tenant through the workflow,
+  gating each step on the current `provisioning_state`: `PENDING` → create
+  database → `DATABASE_CREATED` → migrate → `MIGRATED` (+ `migration_version`
+  recorded) → verify → `VERIFIED` → status `ACTIVE`. Failure marks
+  `PROVISIONING_FAILED`/`FAILED` before rethrowing, so a retry resumes from the
+  recorded state and a failed tenant is never activated.
+- `TenantDatabaseManager` derives the physical database name server-side from
+  the registry's `database_reference` (`luna_tenant_` + normalized reference,
+  truncated to the PostgreSQL 63-character identifier limit), validates it with
+  `[a-z][a-z0-9_]{0,62}` before any SQL use, creates databases idempotently
+  (checks `pg_database` first), migrates with Flyway using the tenant location
+  `classpath:db/migration/tenant`, and verifies by reading the baseline row.
+- Tenant connection credentials come from configuration
+  (`luna.tenant.database.username` / `.password`, defaulting to the control
+  plane's `CONTROL_DATABASE_USERNAME` / `CONTROL_DATABASE_PASSWORD` env vars);
+  they are never logged.
+- `activate(tenantId)` is a separate transactional operation requiring
+  `VERIFIED` (satisfying the registry's ACTIVE⟹VERIFIED CHECK constraint).
+- Tests: unit tests for the state machine and name derivation; a real
+  PostgreSQL Testcontainers integration test proving end-to-end provisioning,
+  no-op re-provisioning, and failure leaving the tenant inactive.
 
 ## How we know P3 is complete
 
-- [ ] A fresh tenant database reaches the current schema using Flyway.
-- [ ] New tenants receive the complete current migration history.
-- [ ] Failed provisioning leaves the tenant inactive and diagnosable.
-- [ ] Migration state is recorded in the control plane.
-- [ ] A tenant becomes active only after database creation, migration, and
+- [x] A fresh tenant database reaches the current schema using Flyway.
+- [x] New tenants receive the complete current migration history.
+- [x] Failed provisioning leaves the tenant inactive and diagnosable.
+- [x] Migration state is recorded in the control plane.
+- [x] A tenant becomes active only after database creation, migration, and
       verification succeed (proven by an integration test).
 - [ ] The P3 acceptance criteria in `docs/plans/implementation-roadmap.md` are
       checked off.
-- [ ] All tests pass; no secrets, credentials, or build output committed.
+- [x] All tests pass; no secrets, credentials, or build output committed.
 
 ## What happens after P3?
 
