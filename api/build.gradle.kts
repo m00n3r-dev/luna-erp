@@ -30,6 +30,7 @@ dependencies {
 	jooqCodegen("org.jooq:jooq-meta-extensions:3.21.9")
 	jooqCodegen("org.postgresql:postgresql")
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
+	testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
 	testImplementation("org.testcontainers:testcontainers-junit-jupiter:2.0.5")
 	testImplementation("org.testcontainers:testcontainers-postgresql:2.0.5")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
