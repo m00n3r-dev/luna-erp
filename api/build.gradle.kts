@@ -53,9 +53,12 @@ jooq {
 			database {
 				name = "org.jooq.meta.extensions.ddl.DDLDatabase"
 				properties {
+					// FilePattern treats the value as ONE ant-style glob (no comma
+					// splitting); "**" crosses the control/ and tenant/ folders.
+					// A comma-separated list silently parses zero files.
 					property {
 						key = "scripts"
-						value = "src/main/resources/db/migration/control/V1__create_tenant_registry.sql"
+						value = "src/main/resources/db/migration/**/*.sql"
 					}
 					property {
 						key = "sort"
