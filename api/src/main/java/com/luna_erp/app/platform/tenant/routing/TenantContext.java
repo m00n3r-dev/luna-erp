@@ -46,10 +46,22 @@ public final class TenantContext {
      * and async execution boundaries.
      */
     public static void runWith(UUID tenantId, Runnable work) {
+        runWithReturning(tenantId, () -> {
+            work.run();
+            return null;
+        });
+    }
+
+    /**
+     * Same as {@link #runWith(UUID, Runnable)} but returns {@code work}'s
+     * result. Binding is restored in a {@code finally} block on both the
+     * success and failure paths.
+     */
+    public static <T> T runWithReturning(UUID tenantId, java.util.function.Supplier<T> work) {
         UUID previous = CURRENT_TENANT.get();
         CURRENT_TENANT.set(tenantId);
         try {
-            work.run();
+            return work.get();
         } finally {
             if (previous != null) {
                 CURRENT_TENANT.set(previous);
