@@ -60,12 +60,10 @@ database (routing itself is P5).
 
 ### Current work state
 
-Nothing implemented yet — this section is updated as work progresses.
-
 - [x] Branch `feat/p3-tenant-provisioning` created from post-P2 `master`.
 - [x] This P3 guide created as the progress/handoff tracker.
-- [ ] P3-001 tenant migration baseline implemented and tested.
-- [ ] P3-002 provisioning workflow implemented and tested.
+- [x] P3-001 tenant migration baseline implemented and tested (commit `cab1c18`).
+- [ ] P3-002 provisioning workflow implemented and tested. ← next step
 - [ ] P3 docs finalized and roadmap updated.
 
 ## Implementation status
@@ -79,6 +77,19 @@ Nothing implemented yet — this section is updated as work progresses.
   P2 guide, and existing P2 code (registry migration, domain, service, jOOQ
   repository, integration test patterns). Created branch
   `feat/p3-tenant-provisioning` from `master` and this guide.
+- **2026-12-05 — commit `cab1c18` — P3-001 done**: Added
+  `api/src/main/resources/db/migration/tenant/V1__tenant_baseline.sql` (creates
+  `tenant_schema_info` recording `current_database()`) and
+  `TenantSchemaMigrationPostgresIntegrationTest` (Testcontainers
+  `postgres:17.6`, tenant location `classpath:db/migration/tenant`). Verified:
+  `systemctl --user start podman.socket`; from `api/`
+  `DOCKER_HOST=unix:///run/user/1000/podman/podman.sock ./gradlew
+  -Dorg.gradle.java.installations.paths=/usr/lib/jvm/java-25-openjdk
+  --no-configuration-cache clean test` — 18 tests, 0 skipped, 0 failures.
+  Gotcha found: JUnit runs test methods alphabetically against the shared
+  static `@Container`, so a "no-op re-run" method can pre-migrate the database
+  before a "fresh database" method — keep fresh-migrate and re-run assertions
+  in one test method, ordered by design.
 
 ### Known limitations
 
@@ -94,20 +105,19 @@ Nothing implemented yet — this section is updated as work progresses.
 
 **Priority:** Critical  
 **Depends on:** P0-001  
-**Status:** Not started
+**Status:** Done (2026-12-05, commit `cab1c18`)
 
-Create the tenant migration location and a baseline migration so a fresh tenant
-database reaches the current schema using Flyway.
-
-Planned shape (exact details during implementation):
+Implemented:
 
 - Tenant migrations live in `api/src/main/resources/db/migration/tenant/`
   (separate from the control-plane `db/migration/control/`).
-- `V1__tenant_baseline.sql` creates the first tenant-owned schema objects, e.g.
-  an auditable baseline table proving the tenant schema identity. The minimal
-  content must be justified; it must not invent business tables that belong to
-  later phases.
-- A Testcontainers test proves: fresh database + tenant location = current schema.
+- `V1__tenant_baseline.sql` creates `tenant_schema_info` (one row recording
+  `current_database()`), a minimal tenant-owned table proving the tenant schema
+  identity without inventing business tables from later phases.
+- `TenantSchemaMigrationPostgresIntegrationTest` (Testcontainers
+  `postgres:17.6`) proves: fresh database + tenant location reaches version 1;
+  re-running is a no-op; the recorded schema name matches the tenant database
+  name.
 
 ### P3-002 — Implement tenant provisioning workflow
 
