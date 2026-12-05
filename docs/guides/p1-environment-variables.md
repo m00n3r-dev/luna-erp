@@ -12,15 +12,22 @@ This file documents configuration names only. It contains no real credentials.
 | `SPRING_PROFILES_ACTIVE` | No | Selects the environment profile | `local` or `test` |
 | `SERVER_PORT` | No | HTTP port for local or production startup | `8080` |
 
-## Database placeholders for future phases
+## Control-plane database (P2)
 
-These names are reserved for the database work in P2–P5. They are not used by the current P1 application yet.
+These values configure the local or production control-plane PostgreSQL database.
+
+| Variable | Required | Purpose |
+|---|---:|---|
+| `CONTROL_DATABASE_URL` | Local default / production required | Control-plane PostgreSQL JDBC URL |
+| `CONTROL_DATABASE_USERNAME` | Local default / production required | Control-plane database user |
+| `CONTROL_DATABASE_PASSWORD` | Local required / production required | Control-plane database password |
+| `CONTROL_DATABASE_POOL_MAX_SIZE` | No | Maximum control-plane connection pool size |
+| `CONTROL_DATABASE_CONNECTION_TIMEOUT_MS` | No | Connection timeout in milliseconds |
+
+The local Compose setup provides the database described in [`../operations/local-postgres-guide.md`](../operations/local-postgres-guide.md). Future tenant-database credentials remain separate:
 
 | Variable | Required later | Purpose |
 |---|---:|---|
-| `CONTROL_DATABASE_URL` | Yes | Control-plane PostgreSQL JDBC URL |
-| `CONTROL_DATABASE_USERNAME` | Yes | Control-plane database user |
-| `CONTROL_DATABASE_PASSWORD` | Yes | Control-plane database password |
 | `TENANT_DATABASE_SECRET_REFERENCE` | Yes | Reference to tenant database credentials in the secret manager |
 
 ## Security placeholders for future phases

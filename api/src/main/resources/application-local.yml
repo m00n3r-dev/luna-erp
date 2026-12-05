@@ -2,9 +2,12 @@ spring:
   config:
     activate:
       on-profile: local
-
-server:
-  port: ${SERVER_PORT:8080}
+  datasource:
+    url: ${CONTROL_DATABASE_URL:jdbc:postgresql://localhost:5432/luna_control}
+    username: ${CONTROL_DATABASE_USERNAME:luna}
+    password: ${CONTROL_DATABASE_PASSWORD}
+  flyway:
+    enabled: true
 
 logging:
   level:

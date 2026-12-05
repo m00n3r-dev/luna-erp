@@ -2,9 +2,12 @@ spring:
   config:
     activate:
       on-profile: prod
-
-server:
-  port: ${SERVER_PORT:8080}
+  datasource:
+    url: ${CONTROL_DATABASE_URL}
+    username: ${CONTROL_DATABASE_USERNAME}
+    password: ${CONTROL_DATABASE_PASSWORD}
+  flyway:
+    enabled: true
 
 logging:
   structured:
@@ -17,4 +20,4 @@ logging:
 luna:
   environment: production
   production:
-    required-environment-variables: OAUTH2_ISSUER_URI,OAUTH2_AUDIENCE
+    required-environment-variables: OAUTH2_ISSUER_URI,OAUTH2_AUDIENCE,CONTROL_DATABASE_URL,CONTROL_DATABASE_USERNAME,CONTROL_DATABASE_PASSWORD
