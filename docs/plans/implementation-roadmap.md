@@ -174,7 +174,7 @@ P0 Foundation
   - Acceptance: Services own transaction boundaries; controllers cannot bypass persistence rules.
   - Verification: ArchUnit and integration tests.
   - Priority: High.
-  - Done: 2026-12-05, commits `75ebf03` (ArchUnit rules) and the rollback-test commit (guide: `docs/guides/p4-jooq-persistence-guide.md`). ArchUnit enforces service-owned `@Transactional`, layer isolation, generated-class visibility; PostgreSQL integration test proves commit and rollback through production wiring (2026-12-05, 0 skipped).
+  - Done: 2026-12-05, commits `75ebf03` (ArchUnit rules) and `f37773a` (rollback test; guide: `docs/guides/p4-jooq-persistence-guide.md`). ArchUnit enforces service-owned `@Transactional`, layer isolation, generated-class visibility; PostgreSQL integration test proves commit and rollback through production wiring (2026-12-05, 0 skipped).
 
 ### Phase exit criteria
 

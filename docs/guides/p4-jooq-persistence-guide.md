@@ -120,7 +120,7 @@ authentication (P6), or audit events (P7).
   over not-yet-existing layers use `allowEmptyShould(true)` so they activate
   with the first class in those layers. Added `archunit-junit5:1.5.1`
   (testImplementation).
-- **2026-12-05 — P4-002 (part 2)**: rollback-proving PostgreSQL integration
+- **2026-12-05 — commit `f37773a` — P4-002 (part 2)**: rollback-proving PostgreSQL integration
   test `ServiceTransactionRollbackPostgresIntegrationTest` (package
   `platform.persistence`). It boots a real Spring context with production
   wiring — `DataSourceTransactionManager`, `TransactionAwareDataSourceProxy`
@@ -173,7 +173,7 @@ Implemented:
 
 **Priority:** High
 **Depends on:** P4-001
-**Status:** Done (2026-12-05, commits `75ebf03` and the rollback-test commit)
+**Status:** Done (2026-12-05, commits `75ebf03` and `f37773a`)
 
 Implemented:
 
